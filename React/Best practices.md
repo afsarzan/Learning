@@ -72,3 +72,5 @@
 ## Mobx -> similar to redux
 * makeAutoObservable, observer from mobx-react-lite, simpler things using OOPS concepts
 
+## React tip
+* Keep state as close as possible to the components that use it. Lift it to a parent or move it to a global store only when multiple distant components need to share it.

@@ -14,3 +14,20 @@ System.out.println(message); // Output: Welcome to Java 21!
 * Records are used as data object in java without boilerplate code
 * Arguments in records are private and final
 * if (item instanceof DrinkItem( var prop1, var prop2) ) -> new way way of check and assigning in java 21
+* 
+ ## Pattern matching for switch
+```
+public static String getLoggerType(Logger logger) {
+   switch (logger) {
+       case FileLogger fileLogger -> {
+           return fileLogger.getLoggerType();
+       }
+       case ConsoleLogger consoleLogger -> {
+           return consoleLogger.getLoggerType();
+       }
+       default -> {
+           return "";
+       }
+   }
+}
+```

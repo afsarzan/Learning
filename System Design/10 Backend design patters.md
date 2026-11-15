@@ -125,6 +125,87 @@ Key takeaway: Aligns closely with message brokers and event systems like Kafka, 
 
 Simple Example: When a customer buys an item, the OrderService publishes an OrderPlaced event. The InventoryService listens to deduct stock, the EmailService sends a receipt, and the LoyaltyService adds reward points—all without OrderService calling them directly.
 
+### Without the Observer Pattern
+```
+public class OrderService {
+    private final InventoryService inventoryService = new InventoryService();
+    private final EmailService emailService = new EmailService();
+    private final LoyaltyService loyaltyService = new LoyaltyService();
+
+    public void placeOrder(String orderId, String customerEmail, double amount) {
+        System.out.println("Order placed: " + orderId);
+
+        // Tightly coupled calls to every downstream service
+        inventoryService.reserveItems(orderId);
+        emailService.sendConfirmation(customerEmail, orderId);
+        loyaltyService.addPoints(customerEmail, amount);
+    }
+}
+```
+### With the Observer Pattern
+```
+public record OrderPlacedEvent(String orderId, String customerEmail, double amount) {}
+
+public interface OrderObserver {
+    void onOrderPlaced(OrderPlacedEvent event);
+}
+
+public class InventoryObserver implements OrderObserver {
+    @Override
+    public void onOrderPlaced(OrderPlacedEvent event) {
+        System.out.println("[Inventory] Reserving stock for order: " + event.orderId());
+    }
+}
+
+public class EmailObserver implements OrderObserver {
+    @Override
+    public void onOrderPlaced(OrderPlacedEvent event) {
+        System.out.println("[Email] Sending confirmation to: " + event.customerEmail());
+    }
+}
+
+public class LoyaltyObserver implements OrderObserver {
+    @Override
+    public void onOrderPlaced(OrderPlacedEvent event) {
+        System.out.println("[Loyalty] Crediting points for $" + event.amount());
+    }
+}
+import java.util.ArrayList;
+import java.util.List;
+
+public class OrderService {
+    private final List<OrderObserver> observers = new ArrayList<>();
+
+    public void subscribe(OrderObserver observer) {
+        observers.add(observer);
+    }
+
+    public void unsubscribe(OrderObserver observer) {
+        observers.remove(observer);
+    }
+
+    public void placeOrder(String orderId, String customerEmail, double amount) {
+        System.out.println("Order placed: " + orderId);
+        OrderPlacedEvent event = new OrderPlacedEvent(orderId, customerEmail, amount);
+
+        // Notify all subscribers without knowing what they do
+        for (OrderObserver observer : observers) {
+            observer.onOrderPlaced(event);
+        }
+    }
+
+    public static void main(String[] args) {
+        OrderService orderService = new OrderService();
+
+        // Register independent listeners
+        orderService.subscribe(new InventoryObserver());
+        orderService.subscribe(new EmailObserver());
+        orderService.subscribe(new LoyaltyObserver());
+
+        orderService.placeOrder("ORD-101", "alex@example.com", 149.99);
+    }
+}
+```
 ## 6. Builder Pattern
 
 What it solves: Simplifies constructing complex objects with many optional parameters step-by-step instead of passing 10+ arguments into a single constructor.

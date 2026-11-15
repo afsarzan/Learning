@@ -230,6 +230,101 @@ Key takeaway: Isolates external API changes to the adapter layer rather than for
 
 Simple Example: A legacy weather API returns XML with temp_fahrenheit, while your app expects JSON with temperatureCelsius. A WeatherAdapter fetches the XML, parses it, converts the temperature, and returns a clean { temperatureCelsius: 22 } object to your app.
 
+```
+// ============================================================================
+// 1. EXTERNAL / LEGACY THIRD-PARTY SYSTEM (Incompatible Interface)
+// ============================================================================
+class LegacyXmlPaymentGateway {
+    // Expects XML string and cents (integer) instead of JSON/Object and dollars (double)
+    public String executeXmlTransaction(String xmlPayload) {
+        System.out.println("[LegacyGateway] Processing XML: " + xmlPayload);
+        return "<response><status>SUCCESS</status></response>";
+    }
+}
+
+// ============================================================================
+// 2. WITHOUT THE ADAPTER PATTERN
+// ============================================================================
+class CheckoutServiceWithoutAdapter {
+    private final LegacyXmlPaymentGateway legacyGateway = new LegacyXmlPaymentGateway();
+
+    public void processOrder(String customerId, double amountInDollars) {
+        // Problem: Business logic is polluted with third-party data formatting & conversion.
+        // If you switch gateways or XML format changes, every service like this must be updated.
+        int amountInCents = (int) (amountInDollars * 100);
+        String xmlPayload = "<payment><cust_id>" + customerId + "</cust_id><cents>" + amountInCents + "</cents></payment>";
+
+        String xmlResponse = legacyGateway.executeXmlTransaction(xmlPayload);
+        boolean success = xmlResponse.contains("<status>SUCCESS</status>");
+
+        System.out.println("[Without Adapter] Payment completed: " + success);
+    }
+}
+
+// ============================================================================
+// 3. WITH THE ADAPTER PATTERN
+// ============================================================================
+
+// --- Target Interface (What our application expects) ---
+interface PaymentProcessor {
+    boolean pay(String customerId, double amountInDollars);
+}
+
+// --- Adapter (Translates our interface to the third-party interface) ---
+class LegacyGatewayAdapter implements PaymentProcessor {
+    private final LegacyXmlPaymentGateway legacyGateway;
+
+    public LegacyGatewayAdapter(LegacyXmlPaymentGateway legacyGateway) {
+        this.legacyGateway = legacyGateway;
+    }
+
+    @Override
+    public boolean pay(String customerId, double amountInDollars) {
+        // All format translation (dollars -> cents, fields -> XML) is isolated here
+        int amountInCents = (int) (amountInDollars * 100);
+        String xmlPayload = "<payment><cust_id>" + customerId + "</cust_id><cents>" + amountInCents + "</cents></payment>";
+
+        String xmlResponse = legacyGateway.executeXmlTransaction(xmlPayload);
+        return xmlResponse.contains("<status>SUCCESS</status>");
+    }
+}
+
+// --- Clean Application Service (Depends only on our standard interface) ---
+class CheckoutServiceWithAdapter {
+    private final PaymentProcessor paymentProcessor;
+
+    public CheckoutServiceWithAdapter(PaymentProcessor paymentProcessor) {
+        this.paymentProcessor = paymentProcessor;
+    }
+
+    public void processOrder(String customerId, double amountInDollars) {
+        // Clean call: completely unaware of XML or legacy formatting
+        boolean success = paymentProcessor.pay(customerId, amountInDollars);
+        System.out.println("[With Adapter] Payment completed: " + success);
+    }
+}
+
+// ============================================================================
+// 4. MAIN EXECUTION
+// ============================================================================
+public class AdapterPatternDemo {
+    public static void main(String[] args) {
+        // Without Adapter
+        CheckoutServiceWithoutAdapter oldCheckout = new CheckoutServiceWithoutAdapter();
+        oldCheckout.processOrder("CUST-42", 99.50);
+
+        System.out.println("--------------------------------------------------");
+
+        // With Adapter
+        LegacyXmlPaymentGateway legacyGateway = new LegacyXmlPaymentGateway();
+        PaymentProcessor adapter = new LegacyGatewayAdapter(legacyGateway);
+        CheckoutServiceWithAdapter cleanCheckout = new CheckoutServiceWithAdapter(adapter);
+        cleanCheckout.processOrder("CUST-42", 99.50);
+    }
+}
+
+```
+
 ## 8. Decorator Pattern
 
 What it solves: Dynamically wraps existing services with additional behaviors—such as caching, logging, metrics, or authorization—without altering the core service implementation.

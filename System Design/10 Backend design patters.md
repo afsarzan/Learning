@@ -24,6 +24,91 @@ Key takeaway: Avoid overusing it like global variables, which creates hidden dep
 
 Simple Example: An AppConfig or DatabaseConnectionPool class that loads environment settings once when the server boots up and shares that exact same instance across all incoming HTTP requests instead of re-reading files or opening new pools on every call.
 
+### Without the Strategy Pattern
+Without the Strategy Pattern, all discount calculations live inside a single method using growing if-else chains. Every time a new customer tier or promotional rule is introduced, you have to modify and re-test this existing class—violating the Open/Closed Principle.
+
+#### Java
+
+```
+public class CheckoutService {
+
+    public double calculateFinalPrice(String customerType, double amount) {
+        if ("REGULAR".equalsIgnoreCase(customerType)) {
+            return amount;
+        } else if ("PREMIUM".equalsIgnoreCase(customerType)) {
+            return amount * 0.80; // 20% discount
+        } else if ("STUDENT".equalsIgnoreCase(customerType)) {
+            return amount * 0.85; // 15% discount
+        } else if ("FESTIVAL".equalsIgnoreCase(customerType)) {
+            return amount > 100 ? amount - 30 : amount; // Flat $30 off over $100
+        }
+        throw new IllegalArgumentException("Unknown customer type: " + customerType);
+    }
+}
+```
+
+### With the Strategy Pattern
+With the Strategy Pattern, each pricing rule is isolated into its own class implementing a common DiscountStrategy interface. CheckoutService delegates the calculation without knowing the internal logic, allowing you to add new discount rules simply by creating new classes.
+
+1. Define the Strategy Interface
+Java
+```
+public interface DiscountStrategy {
+    double applyDiscount(double amount);
+}
+```
+
+2. Implement Concrete Strategies
+Java
+```
+public class RegularDiscount implements DiscountStrategy {
+    @Override
+    public double applyDiscount(double amount) {
+        return amount;
+    }
+}
+
+public class PremiumDiscount implements DiscountStrategy {
+    @Override
+    public double applyDiscount(double amount) {
+        return amount * 0.80; // 20% discount
+    }
+}
+
+public class StudentDiscount implements DiscountStrategy {
+    @Override
+    public double applyDiscount(double amount) {
+        return amount * 0.85; // 15% discount
+    }
+}
+
+public class FestivalDiscount implements DiscountStrategy {
+    @Override
+    public double applyDiscount(double amount) {
+        return amount > 100 ? amount - 30 : amount;
+    }
+}
+```
+
+### 3. Use the Strategy in the Context Class
+Java
+```
+public class CheckoutService {
+
+    public double calculateFinalPrice(DiscountStrategy strategy, double amount) {
+        return strategy.applyDiscount(amount);
+    }
+
+    public static void main(String[] args) {
+        CheckoutService checkout = new CheckoutService();
+
+        System.out.println("Premium Price: $" + checkout.calculateFinalPrice(new PremiumDiscount(), 200.0));
+        System.out.println("Festival Price: $" + checkout.calculateFinalPrice(new FestivalDiscount(), 200.0));
+    }
+}
+
+```
+
 ## 4. Strategy Pattern
 
 What it solves: Replaces complex, sprawling if-else chains by moving interchangeable algorithms or business rules into separate, selectable classes.

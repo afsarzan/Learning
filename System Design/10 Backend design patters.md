@@ -190,7 +190,7 @@ public class OrderService {
 
         // Notify all subscribers without knowing what they do
         for (OrderObserver observer : observers) {
-            observer.onOrderPlaced(event);
+            observer.onOßrderPlaced(event);
         }
     }
 
@@ -333,6 +333,9 @@ Key takeaway: Functions similarly to middleware in backend frameworks, keeping c
 
 Simple Example: You have a UserService that fetches user data from a database. You wrap it in a CachedUserService decorator that checks Redis first—if found, it returns the cached user; if not, it delegates to the underlying UserService and caches the result.
 
+```
+
+```
 ## 9. CQRS (Command Query Responsibility Segregation)
 
 What it solves: Separates data modification operations (Commands) from data retrieval operations (Queries) so read-heavy and write-heavy workloads can be scaled and optimized independently.

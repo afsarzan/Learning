@@ -18,7 +18,13 @@
           Ask the AI to think first: Give space for the AI to work through its process
           Define the AI's role or tone: Specify how you want the AI to communicate ```
   - Discernment: Evaluating AI outputs and behavior with a critical eye
+       - Product Discernment: Evaluating the quality of AI outputs
+       - Process Discernment: Assessing how the AI approached the task
+       - Performance Discernment: Evaluating how the AI behaved during the interaction itself
   - Diligence: Ensuring you interact with AI responsibly
+  -   - Creation Diligence: Being thoughtful about which AI systems you choose and how you work with them
+      - Transparency Diligence: Being open about AI's role in your work
+      - Deployment Diligence: Taking ownership for AI-assisted outputs you share with others
 - Three ways people engage with AI:
   -- Automation: The AI completes specific tasks based on your instructions.
   -- Augmentation: You and AI collaborate as creative thinking and task execution partners.

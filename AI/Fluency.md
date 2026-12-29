@@ -9,6 +9,14 @@
       - Product Description: Clearly defining what you want the AI to create
       - Process Description: Guiding how the AI approaches your request
       - Performance Description: Defining how you want the AI to behave during your collaboration.
+      - ```
+          Six foundational prompting techniques:
+          Give context: Be specific about what you want, why you want it, and relevant background
+          Show examples: Demonstrate the output style or format you're looking for
+          Specify constraints: Clearly define format, length, and other output requirements
+          Break complex tasks into steps: Guide the AI through multi-step reasoning
+          Ask the AI to think first: Give space for the AI to work through its process
+          Define the AI's role or tone: Specify how you want the AI to communicate ```
   - Discernment: Evaluating AI outputs and behavior with a critical eye
   - Diligence: Ensuring you interact with AI responsibly
 - Three ways people engage with AI:

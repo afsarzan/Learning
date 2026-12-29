@@ -1,4 +1,12 @@
 
 *) AI Fluency means engaging with AI systems effectively, efficiently, ethically, and safely.
-- centers on the "4D" competencies of Delegation, Description, Discernment and Diligence
+- Centers on the "4D" competencies of Delegation, Description, Discernment and Diligence
+  - Delegation: Thoughtfully deciding what work to do with AI vs. doing yourself
+  - Description: Communicating clearly with AI systems
+  - Discernment: Evaluating AI outputs and behavior with a critical eye
+  - Diligence: Ensuring you interact with AI responsibly
+- Three ways people engage with AI:
+  -- Automation: The AI completes specific tasks based on your instructions.
+  -- Augmentation: You and AI collaborate as creative thinking and task execution partners.
+  -- Agency: You configure AI to work independently on your behalf, establishing its knowledge and behavior patterns rather than just giving it specific tasks.
 - 
